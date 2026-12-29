@@ -19,7 +19,7 @@ O app só registra: não se conecta a bancos nem movimenta dinheiro.
 Requer Node.js 22.13 ou mais novo e um projeto no [Supabase](https://supabase.com).
 
 1. `npm install`
-2. No painel do Supabase, abra o SQL Editor e execute o arquivo de `supabase/migrations`.
+2. No painel do Supabase, abra o SQL Editor e execute os arquivos de `supabase/migrations`, na ordem do nome.
 3. Copie `.env.example` para `.env` e preencha a URL e a chave publishable.
 4. Em Authentication > URL Configuration, use `http://localhost:8081` como Site URL e
    adicione `http://localhost:8081/reset-password` em Redirect URLs.
@@ -33,6 +33,28 @@ Requer Node.js 22.13 ou mais novo e um projeto no [Supabase](https://supabase.co
    em Redirect URLs.
 
 `npm run build` gera a mesma versão de produção na pasta `dist`.
+
+## Segurança
+
+| Risco | Proteção |
+|---|---|
+| Uma pessoa ver os dados de outra | RLS em todas as tabelas; as chaves estrangeiras incluem `user_id` |
+| Encher ou travar o banco | Limites de tamanho, valor, data e quantidade de registros por pessoa |
+| Código malicioso na página | CSP no `vercel.json`, restrita ao seu Supabase por `scripts/proteger-build.mjs` |
+| Chave secreta publicada por engano | O build falha se encontrar `sb_secret_` ou `service_role` |
+| Computador esquecido aberto | A sessão termina após 30 minutos sem uso (`src/lib/inatividade.ts`) |
+| Sessão roubada | Trocar a senha desconecta os outros aparelhos; excluir a conta exige a senha |
+
+No painel do Supabase, em Authentication, confira:
+
+- **Allow new users to sign up** desligado depois de criar as contas que você quer.
+- **Confirm email** ligado.
+- **Minimum password length** em 12. O app já exige, mas só o servidor garante.
+- **Secure password change** ligado.
+- **Redirect URLs** só com os endereços exatos do app, sem `*`.
+
+Antes de publicar, rode `npm audit`. Os `overrides` do `package.json` corrigem dependências do Expo;
+reveja-os ao atualizar o SDK.
 
 ## Como está organizado
 

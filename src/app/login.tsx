@@ -3,11 +3,14 @@ import { useState } from 'react';
 
 import { AuthLayout } from '@/components/auth-layout';
 import { Button, Input, Notice } from '@/components/ui';
+import { useAuth } from '@/contexts/auth-context';
+import { MINUTOS_SEM_USO } from '@/lib/inatividade';
 import { mensagemDeErro } from '@/lib/erros';
 import { entrar } from '@/services/auth-service';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { expirou } = useAuth();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -32,6 +35,9 @@ export default function LoginScreen() {
       title="Bem-vindo!"
       subtitle="Entre para ver suas finanças."
       footer={<Button title="Criar uma conta" variant="ghost" onPress={() => router.push('/cadastro')} />}>
+      {expirou ? (
+        <Notice tone="info" message={`Sua sessão terminou após ${MINUTOS_SEM_USO} minutos sem uso. Entre de novo.`} />
+      ) : null}
       <Input
         label="E-mail" icon="mail" value={email} onChangeText={setEmail} placeholder="seu@email.com"
         autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress"

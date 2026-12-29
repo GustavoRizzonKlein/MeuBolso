@@ -58,3 +58,6 @@ google-services.json
 # Editor / AI assistant local config
 .claude/
 .cursor/
+
+# O modelo, sem valores, vai para o repositório
+!.env.example

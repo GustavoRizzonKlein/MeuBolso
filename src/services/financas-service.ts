@@ -1,5 +1,5 @@
 import { fimDoMes, mesAtual, somarMeses } from '@/lib/datas';
-import { mensagemDeErro } from '@/lib/erros';
+import { ErroDoApp, mensagemDeErro } from '@/lib/erros';
 import { getSupabase } from '@/lib/supabase';
 import type {
   Categoria, Conta, Fatura, Habito, Lancamento, Meta, Orcamento, Recorrencia, ResumoMensal,
@@ -9,13 +9,13 @@ type Resposta<T> = PromiseLike<{ data: T | null; error: unknown }>;
 
 async function ler<T>(consulta: Resposta<unknown>): Promise<T> {
   const { data, error } = await consulta;
-  if (error) throw new Error(mensagemDeErro(error));
+  if (error) throw new ErroDoApp(mensagemDeErro(error));
   return (data ?? []) as T;
 }
 
 async function gravar(comando: Resposta<unknown>): Promise<void> {
   const { error } = await comando;
-  if (error) throw new Error(mensagemDeErro(error));
+  if (error) throw new ErroDoApp(mensagemDeErro(error));
 }
 
 const tabela = (nome: string) => getSupabase().from(nome);
@@ -63,12 +63,17 @@ export const listarUltimos = (ate: string) =>
       .order('data', { ascending: false }).order('created_at', { ascending: false }).limit(5),
   );
 
-export const listarItensDaFatura = (cartaoId: string, mes: string) =>
-  ler<Lancamento[]>(
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export async function listarItensDaFatura(cartaoId: string, mes: string): Promise<Lancamento[]> {
+  // Este id entra no texto do filtro abaixo; sem conferir, poderia injetar outras condições.
+  if (!UUID.test(cartaoId)) throw new ErroDoApp('Cartão não encontrado.');
+  return ler(
     tabela('lancamentos').select(CAMPOS_LANCAMENTO)
       .or(`conta_id.eq.${cartaoId},conta_destino_id.eq.${cartaoId}`)
       .eq('fatura_mes', mes).order('data', { ascending: false }),
   );
+}
 
 export const listarFaturas = (ate: string) =>
   ler<Fatura[]>(tabela('faturas').select('*').lte('fatura_mes', ate).order('fatura_mes'));
