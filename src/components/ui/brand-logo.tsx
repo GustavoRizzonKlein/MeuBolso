@@ -6,7 +6,7 @@ import { Spacing } from '@/constants/theme';
 export function BrandLogo() {
   return (
     <View style={styles.wrap}>
-      <Image source={require('@/assets/images/splash-icon.png')} style={styles.mark} accessibilityIgnoresInvertColors />
+      <Image source={require('@/assets/images/logo.png')} style={styles.mark} accessibilityIgnoresInvertColors />
       <ThemedText type="heading">MeuBolso</ThemedText>
     </View>
   );

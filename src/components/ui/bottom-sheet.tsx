@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon } from '@/components/app-icon';
@@ -8,6 +8,7 @@ import { Button, type ButtonVariant } from '@/components/ui/button';
 import { IconContainer } from '@/components/ui/icon-container';
 import { MinTouchSize, Palette, Radius, ScreenPadding, Spacing, type Tone } from '@/constants/theme';
 import type { IconKey } from '@/components/app-icon';
+import { useTelaLarga } from '@/hooks/use-tela-larga';
 
 type BottomSheetProps = {
   visible: boolean;
@@ -17,16 +18,17 @@ type BottomSheetProps = {
   footer?: ReactNode;
 };
 
-/** Painel inferior padrão (detalhes, formulários, seleção). */
+/** Formulários e seleções: painel inferior na tela pequena, diálogo no centro da larga. */
 export function BottomSheet({ visible, title, onClose, children, footer }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
+  const larga = useTelaLarga();
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+    <Modal visible={visible} transparent animationType={larga ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
+      <View style={[styles.backdrop, larga && styles.centered]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Fechar" style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, Spacing.three) }]}>
-          <View style={styles.handle} />
+        <View role="dialog" aria-modal aria-label={title} style={[styles.sheet, larga && styles.dialogo, { paddingBottom: Math.max(insets.bottom, Spacing.three) }]}>
+          {larga ? null : <View style={styles.handle} />}
           <View style={styles.header}>
             <ThemedText type="title" style={styles.title} accessibilityRole="header">{title}</ThemedText>
             <Pressable
@@ -47,7 +49,7 @@ export function BottomSheet({ visible, title, onClose, children, footer }: Botto
           </ScrollView>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -108,6 +110,7 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     alignSelf: 'center',
   },
+  dialogo: { maxWidth: 520, borderRadius: Radius.large, paddingTop: Spacing.three },
   handle: {
     alignSelf: 'center',
     width: 40,

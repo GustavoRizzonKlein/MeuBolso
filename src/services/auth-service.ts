@@ -1,5 +1,4 @@
 import type { User } from '@supabase/supabase-js';
-import * as Linking from 'expo-linking';
 
 import { mensagemDeErro } from '@/lib/erros';
 import { getSupabase } from '@/lib/supabase';
@@ -38,7 +37,7 @@ export async function cadastrar(nome: string, email: string, password: string): 
 
 export async function pedirNovaSenha(email: string) {
   const { error } = await getSupabase().auth.resetPasswordForEmail(normalizar(email), {
-    redirectTo: Linking.createURL('/reset-password'),
+    redirectTo: `${window.location.origin}/reset-password`,
   });
   conferir(error);
 }
@@ -53,7 +52,7 @@ export async function trocarSenha(password: string) {
   conferir(error);
 }
 
-/** `local`: sai só deste aparelho. */
+/** `local`: sai só deste navegador. */
 export async function sair() {
   const { error } = await getSupabase().auth.signOut({ scope: 'local' });
   conferir(error);

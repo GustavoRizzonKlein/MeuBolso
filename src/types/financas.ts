@@ -46,6 +46,9 @@ export type Recorrencia = {
   geradas: number;
 };
 
+/** Lançamentos recentes feitos à mão, para sugerir conta e categorias. */
+export type Habito = Pick<Lancamento, 'tipo' | 'conta_id' | 'categoria_id'>;
+
 export type Orcamento = { id: string; categoria_id: string; limite_centavos: number };
 export type Meta = {
   id: string;

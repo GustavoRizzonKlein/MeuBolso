@@ -8,7 +8,7 @@ import { PagarFatura } from '@/components/financas/pagar-fatura';
 import { AppIcon } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
 import {
-  Button, Card, EmptyState, ErrorState, FloatingActionButton, IconContainer, LoadingState, Notice, PageHeader, Screen,
+  Button, Card, Colunas, EmptyState, ErrorState, FloatingActionButton, IconContainer, LoadingState, Notice, PageHeader, Screen,
   SectionHeader,
 } from '@/components/ui';
 import { Palette, Radius, Spacing } from '@/constants/theme';
@@ -16,6 +16,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useFinancas } from '@/contexts/financas-context';
 import { useAcao } from '@/hooks/use-acao';
 import { useConsulta } from '@/hooks/use-consulta';
+import { useTelaLarga } from '@/hooks/use-tela-larga';
 import { faturasAPagar, type FaturaAPagar } from '@/lib/cartao';
 import { formatarDiaMes, hoje, mesAtual, mesDe, somarDias } from '@/lib/datas';
 import { formatarReais } from '@/lib/dinheiro';
@@ -35,6 +36,7 @@ function textoDoPrazo(data: string): string {
 
 export default function InicioScreen() {
   const router = useRouter();
+  const larga = useTelaLarga();
   const { usuario } = useAuth();
   const { contas } = useFinancas();
   const [aberto, setAberto] = useState<Lancamento | 'novo' | null>(null);
@@ -63,10 +65,11 @@ export default function InicioScreen() {
 
   return (
     <Screen
+      ampla
       header={
         <PageHeader
           title={`Olá, ${usuario?.nome.split(' ')[0] ?? ''}`}
-          action={{ icon: 'profile', accessibilityLabel: 'Abrir perfil', onPress: () => router.push('/perfil') }}
+          action={larga ? undefined : { icon: 'profile', accessibilityLabel: 'Abrir perfil', onPress: () => router.push('/perfil') }}
         />
       }
       overlay={<FloatingActionButton accessibilityLabel="Novo lançamento" onPress={() => setAberto('novo')} />}
@@ -82,13 +85,14 @@ export default function InicioScreen() {
             </View>
           </View>
 
-          {temPendencia ? (
-            <View style={styles.secao}>
-              <SectionHeader title="A vencer" />
-              {pagamento.erro ? <Notice tone="error" message={pagamento.erro} /> : null}
-              <Card style={styles.lista}>
-                {abertas.map((item) => (
-                  <Pendencia
+          <Colunas>
+            {temPendencia ? (
+              <View style={styles.secao}>
+                <SectionHeader title="A vencer" />
+                {pagamento.erro ? <Notice tone="error" message={pagamento.erro} /> : null}
+                <Card style={styles.lista}>
+                  {abertas.map((item) => (
+                    <Pendencia
                     key={`${item.cartao.id}${item.mes}`}
                     icone="card"
                     titulo={`Fatura ${item.cartao.nome}`}
@@ -98,8 +102,8 @@ export default function InicioScreen() {
                     onPress={() => setFatura(item)}
                   />
                 ))}
-                {dados.pendentes.map((item) => (
-                  <Pendencia
+                  {dados.pendentes.map((item) => (
+                    <Pendencia
                     key={item.id}
                     icone={item.tipo === 'receita' ? 'up' : 'clock'}
                     titulo={item.descricao}
@@ -110,16 +114,16 @@ export default function InicioScreen() {
                     onPress={() => pagamento.executar(() => marcarComoPago(item.id))}
                   />
                 ))}
-              </Card>
-            </View>
+                </Card>
+              </View>
           ) : null}
 
-          <View style={styles.secao}>
-            <SectionHeader title="Últimos lançamentos" actionLabel="Ver todos" onActionPress={() => router.push('/lancamentos')} />
-            {dados.ultimos.length ? (
-              <Card style={styles.lista}>
-                {dados.ultimos.map((item) => <LancamentoItem key={item.id} item={item} onPress={() => setAberto(item)} />)}
-              </Card>
+            <View style={styles.secao}>
+              <SectionHeader title="Últimos lançamentos" actionLabel="Ver todos" onActionPress={() => router.push('/lancamentos')} />
+              {dados.ultimos.length ? (
+                <Card style={styles.lista}>
+                  {dados.ultimos.map((item) => <LancamentoItem key={item.id} item={item} onPress={() => setAberto(item)} />)}
+                </Card>
             ) : (
               <EmptyState
                 icon="wallet"
@@ -129,7 +133,8 @@ export default function InicioScreen() {
                 onAction={() => setAberto('novo')}
               />
             )}
-          </View>
+            </View>
+          </Colunas>
         </>
       )}
       {aberto ? <LancamentoForm item={aberto === 'novo' ? undefined : aberto} onClose={() => setAberto(null)} /> : null}

@@ -10,6 +10,7 @@ import {
 import { MinTouchSize, Palette, Radius, Spacing } from '@/constants/theme';
 import { useFinancas } from '@/contexts/financas-context';
 import { useAcao } from '@/hooks/use-acao';
+import { useTelaLarga } from '@/hooks/use-tela-larga';
 import { excluirCategoria, salvarCategoria } from '@/services/financas-service';
 import type { Categoria, TipoCategoria } from '@/types/financas';
 
@@ -19,13 +20,14 @@ const TIPOS: { value: TipoCategoria; label: string }[] = [
 ];
 
 export default function CategoriasScreen() {
+  const larga = useTelaLarga();
   const { categorias, versao, erro, recarregar } = useFinancas();
   const [tipo, setTipo] = useState<TipoCategoria>('despesa');
   const [aberta, setAberta] = useState<Categoria | 'nova' | null>(null);
 
   return (
     <Screen
-      header={<PageHeader title="Categorias" showBack backFallback="/perfil" />}
+      header={<PageHeader title="Categorias" showBack={!larga} backFallback="/perfil" botao={{ title: 'Nova categoria', onPress: () => setAberta('nova') }} />}
       overlay={<FloatingActionButton accessibilityLabel="Nova categoria" onPress={() => setAberta('nova')} />}>
       <SegmentedControl options={TIPOS} value={tipo} onChange={setTipo} />
       {erro ? <ErrorState message={erro} onRetry={recarregar} /> : versao === null ? <LoadingState /> : (

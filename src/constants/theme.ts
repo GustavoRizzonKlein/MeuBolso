@@ -8,8 +8,6 @@
 
 import '@/global.css';
 
-import { Platform } from 'react-native';
-
 export const Palette = {
   background: '#F6F8F7',
   surface: '#FFFFFF',
@@ -131,27 +129,6 @@ export const Shadows = {
   },
 } as const;
 
-export const Fonts = Platform.select({
-  ios: {
-    sans: 'system-ui',
-    serif: 'ui-serif',
-    rounded: 'ui-rounded',
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
 export const Spacing = {
   half: 2,
   one: 4,
@@ -168,4 +145,6 @@ export const ScreenPadding = 20;
 /** Altura mínima de qualquer área tocável (acessibilidade). */
 export const MinTouchSize = 44;
 
-export const MaxContentWidth = 640;
+/** Largura do conteúdo: listas e formulários / páginas com colunas. */
+export const MaxContentWidth = 720;
+export const MaxContentWidthAmpla = 1120;

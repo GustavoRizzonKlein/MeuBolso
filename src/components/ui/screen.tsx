@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { MaxContentWidth, Palette, ScreenPadding, Spacing } from '@/constants/theme';
+import { MaxContentWidth, MaxContentWidthAmpla, Palette, ScreenPadding, Spacing } from '@/constants/theme';
+import { useTelaLarga } from '@/hooks/use-tela-larga';
 
 type ScreenProps = {
   children: ReactNode;
@@ -11,6 +12,8 @@ type ScreenProps = {
   /** Conteúdo sobreposto (ex.: FloatingActionButton). */
   overlay?: ReactNode;
   scroll?: boolean;
+  /** Aproveita a tela larga; use em páginas com `Colunas`. */
+  ampla?: boolean;
   /** Telas dentro das abas não precisam do inset inferior (a tab bar já trata). */
   edges?: Edge[];
   refreshing?: boolean;
@@ -24,18 +27,22 @@ export function Screen({
   header,
   overlay,
   scroll = true,
+  ampla = false,
   edges = ['top', 'left', 'right'],
   refreshing,
   onRefresh,
   contentStyle,
 }: ScreenProps) {
+  const larga = useTelaLarga();
+  const largura = [ampla && styles.ampla, larga && styles.larga];
+
   return (
     <SafeAreaView edges={edges} style={styles.safeArea}>
-      {header ? <View style={styles.headerWrap}>{header}</View> : null}
+      {header ? <View style={[styles.headerWrap, largura]}>{header}</View> : null}
       {scroll ? (
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={[styles.content, overlay ? styles.comBotao : null, contentStyle]}
+          contentContainerStyle={[styles.content, largura, overlay && !larga ? styles.comBotao : null, contentStyle]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -46,7 +53,7 @@ export function Screen({
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.flex, styles.content, contentStyle]}>{children}</View>
+        <View style={[styles.flex, styles.content, largura, contentStyle]}>{children}</View>
       )}
       {overlay}
     </SafeAreaView>
@@ -63,6 +70,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: ScreenPadding,
     paddingTop: Spacing.two,
   },
+  ampla: { maxWidth: MaxContentWidthAmpla },
+  larga: { paddingHorizontal: Spacing.five, paddingTop: Spacing.four },
   /** O fim da lista não pode ficar embaixo do botão flutuante. */
   comBotao: { paddingBottom: 104 },
   content: {

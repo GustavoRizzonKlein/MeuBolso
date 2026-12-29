@@ -1,5 +1,4 @@
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AppState, Platform } from 'react-native';
 
 import { getSupabase, supabaseConfigurado } from '@/lib/supabase';
 import { paraUsuario, type Usuario } from '@/services/auth-service';
@@ -22,16 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCarregando(false);
     });
 
-    // No celular, o token só deve se renovar com o app aberto.
-    const appState = Platform.OS === 'web' ? null : AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') void auth.startAutoRefresh();
-      else void auth.stopAutoRefresh();
-    });
-
-    return () => {
-      data.subscription.unsubscribe();
-      appState?.remove();
-    };
+    return () => data.subscription.unsubscribe();
   }, []);
 
   const valor = useMemo(() => ({ usuario, carregando }), [usuario, carregando]);

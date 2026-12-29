@@ -1,20 +1,12 @@
 import { Tabs } from 'expo-router';
-import { Platform } from 'react-native';
 
-import { AppIcon, type IconKey } from '@/components/app-icon';
+import { AppIcon } from '@/components/app-icon';
+import { PRINCIPAIS } from '@/constants/navegacao';
 import { Palette } from '@/constants/theme';
-import { useLembretes } from '@/hooks/use-lembretes';
-
-const ABAS: { name: string; title: string; icon: IconKey }[] = [
-  { name: 'inicio', title: 'Início', icon: 'home' },
-  { name: 'lancamentos', title: 'Extrato', icon: 'list' },
-  { name: 'planejamento', title: 'Planejar', icon: 'target' },
-  { name: 'relatorios', title: 'Relatórios', icon: 'chart' },
-  { name: 'contas', title: 'Contas', icon: 'wallet' },
-];
+import { useTelaLarga } from '@/hooks/use-tela-larga';
 
 export default function TabsLayout() {
-  useLembretes();
+  const larga = useTelaLarga();
 
   return (
     <Tabs
@@ -22,20 +14,22 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: Palette.marcaInk,
         tabBarInactiveTintColor: Palette.textMuted,
-        tabBarStyle: {
-          backgroundColor: Palette.surface,
-          borderTopColor: Palette.borderSoft,
-          // No navegador a altura padrão corta o texto das abas.
-          ...(Platform.OS === 'web' ? { height: 62, paddingBottom: 6 } : null),
-        },
+        // Na tela larga quem navega é o menu lateral.
+        tabBarStyle: larga
+          ? { display: 'none' }
+          : { backgroundColor: Palette.surface, borderTopColor: Palette.borderSoft, height: 62, paddingBottom: 6 },
+        tabBarLabelPosition: 'below-icon',
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         sceneStyle: { backgroundColor: Palette.background },
       }}>
-      {ABAS.map(({ name, title, icon }) => (
+      {PRINCIPAIS.map(({ rota, titulo, icone }) => (
         <Tabs.Screen
-          key={name}
-          name={name}
-          options={{ title, tabBarIcon: ({ color }) => <AppIcon name={icon} color={String(color)} size={22} /> }}
+          key={rota}
+          name={rota}
+          options={{
+            title: titulo,
+            tabBarIcon: ({ color }) => <AppIcon name={icone} color={String(color)} size={22} />,
+          }}
         />
       ))}
     </Tabs>

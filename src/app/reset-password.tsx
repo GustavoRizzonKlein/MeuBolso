@@ -6,7 +6,7 @@ import { Button, Input, Notice } from '@/components/ui';
 import { mensagemDeErro } from '@/lib/erros';
 import { abrirLinkDeSenha, SENHA_MINIMA, trocarSenha } from '@/services/auth-service';
 
-const LINK_INVALIDO = 'Link inválido ou expirado. Peça um novo no mesmo aparelho em que vai abri-lo.';
+const LINK_INVALIDO = 'Link inválido ou expirado. Peça um novo no mesmo navegador em que vai abri-lo.';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();

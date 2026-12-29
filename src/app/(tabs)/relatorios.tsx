@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Evolucao } from '@/components/graficos/evolucao';
 import { ThemedText } from '@/components/themed-text';
 import {
-  Card, EmptyState, ErrorState, LoadingState, PageHeader, Screen, SectionHeader, SegmentedControl, SeletorMes,
+  Card, Colunas, EmptyState, ErrorState, LoadingState, PageHeader, Screen, SectionHeader, SegmentedControl, SeletorMes,
 } from '@/components/ui';
 import { Palette, Spacing } from '@/constants/theme';
 import { useFinancas } from '@/contexts/financas-context';
@@ -40,7 +40,7 @@ export default function RelatoriosScreen() {
   const maior = fatias[0]?.total_centavos ?? 1;
 
   return (
-    <Screen header={<PageHeader title="Relatórios" />} onRefresh={recarregar}>
+    <Screen ampla header={<PageHeader title="Relatórios" />} onRefresh={recarregar}>
       <SeletorMes mes={mes} onChange={setMes} maximo={horizonte()} />
       {erro ? <ErrorState message={erro} onRetry={recarregar} /> : !dados ? <LoadingState rows={4} /> : (
         <>
@@ -50,12 +50,13 @@ export default function RelatoriosScreen() {
             <Numero rotulo={receitas >= despesas ? 'Sobrou' : 'Faltou'} valor={Math.abs(receitas - despesas)} />
           </Card>
 
-          <View style={styles.secao}>
-            <SectionHeader title="Por categoria" />
-            <SegmentedControl options={TIPOS} value={tipo} onChange={setTipo} />
-            {fatias.length ? (
-              <Card style={styles.categorias}>
-                {fatias.map((linha) => {
+          <Colunas>
+            <View style={styles.secao}>
+              <SectionHeader title="Por categoria" />
+              <SegmentedControl options={TIPOS} value={tipo} onChange={setTipo} />
+              {fatias.length ? (
+                <Card style={styles.categorias}>
+                  {fatias.map((linha) => {
                   const nome = categorias.find((opcao) => opcao.id === linha.categoria_id)?.nome ?? 'Sem categoria';
                   return (
                     <View key={linha.categoria_id ?? 'sem'} style={styles.categoria}>
@@ -76,16 +77,17 @@ export default function RelatoriosScreen() {
                     </View>
                   );
                 })}
-              </Card>
+                </Card>
             ) : (
               <EmptyState icon="chart" title={`Sem ${tipo === 'despesa' ? 'despesas' : 'receitas'} neste mês`} description="O gráfico aparece assim que houver lançamentos." />
             )}
-          </View>
+            </View>
 
-          <View style={styles.secao}>
-            <SectionHeader title="Últimos 6 meses" />
-            <Card><Evolucao key={mes} pontos={pontos} /></Card>
-          </View>
+            <View style={styles.secao}>
+              <SectionHeader title="Últimos 6 meses" />
+              <Card><Evolucao key={mes} pontos={pontos} /></Card>
+            </View>
+          </Colunas>
           <ThemedText type="caption" themeColor="textMuted">
             Inclui lançamentos pendentes. Compras no cartão contam na data da compra; pagar a fatura não conta de novo.
           </ThemedText>

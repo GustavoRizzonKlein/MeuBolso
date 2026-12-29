@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { AppIcon } from '@/components/app-icon';
+import { EscolhaCategoria } from '@/components/financas/escolha-categoria';
 import { ThemedText } from '@/components/themed-text';
 import {
-  BottomSheet, Button, CampoData, CampoValor, ConfirmDialog, Input, Notice, SegmentedControl, Select,
+  BottomSheet, Button, CampoData, CampoValorDestaque, ConfirmDialog, Input, Notice, SegmentedControl, Select,
 } from '@/components/ui';
-import { Palette, Spacing } from '@/constants/theme';
+import { MinTouchSize, Palette, Spacing } from '@/constants/theme';
 import { useFinancas } from '@/contexts/financas-context';
 import { useAcao } from '@/hooks/use-acao';
-import { hoje } from '@/lib/datas';
+import { hoje, nomeDoDia } from '@/lib/datas';
 import { formatarReais } from '@/lib/dinheiro';
 import { criarRecorrencia, excluirLancamento, salvarLancamento } from '@/services/financas-service';
 import { NOME_FREQUENCIA, NOME_TIPO_CONTA, type Frequencia, type Lancamento, type TipoLancamento } from '@/types/financas';
@@ -38,7 +40,7 @@ type Props = {
 
 /** Monte só quando for abrir: o estado inicial vem de `item`. */
 export function LancamentoForm({ item, repeticaoInicial = 'nao', onClose }: Props) {
-  const { contas, categorias } = useFinancas();
+  const { contas, categorias, habitos } = useFinancas();
   const { executar, enviando, erro, setErro } = useAcao();
 
   // Contas arquivadas só aparecem se o lançamento já as usa.
@@ -46,16 +48,20 @@ export function LancamentoForm({ item, repeticaoInicial = 'nao', onClose }: Prop
     (conta) => !conta.arquivada || conta.id === item?.conta_id || conta.id === item?.conta_destino_id,
   );
 
+  // Um lançamento novo já vem com a conta usada da última vez.
+  const ultimaConta = habitos.find((uso) => disponiveis.some((opcao) => opcao.id === uso.conta_id))?.conta_id;
+
   const [tipo, setTipo] = useState<TipoLancamento>(item?.tipo ?? 'despesa');
   const [valor, setValor] = useState(item?.valor_centavos ?? 0);
   const [descricao, setDescricao] = useState(item?.descricao ?? '');
   const [data, setData] = useState<string | null>(item?.data ?? hoje());
-  const [contaId, setContaId] = useState<string | null>(item?.conta_id ?? disponiveis[0]?.id ?? null);
+  const [contaId, setContaId] = useState<string | null>(item?.conta_id ?? ultimaConta ?? disponiveis[0]?.id ?? null);
   const [destinoId, setDestinoId] = useState<string | null>(item?.conta_destino_id ?? null);
   const [categoriaId, setCategoriaId] = useState<string | null>(item?.categoria_id ?? null);
   const [pago, setPago] = useState(item?.pago ?? true);
   const [repeticao, setRepeticao] = useState<Repeticao>(repeticaoInicial);
   const [parcelas, setParcelas] = useState('');
+  const [detalhes, setDetalhes] = useState(Boolean(item) || repeticaoInicial !== 'nao');
   const [confirmando, setConfirmando] = useState(false);
 
   const transferencia = tipo === 'transferencia';
@@ -70,6 +76,13 @@ export function LancamentoForm({ item, repeticaoInicial = 'nao', onClose }: Prop
     description: NOME_TIPO_CONTA[opcao.tipo],
   });
   const origens = disponiveis.filter((opcao) => !transferencia || opcao.tipo !== 'cartao');
+
+  function mudarCategoria(nova: string | null) {
+    // Se a descrição era só o nome da categoria antiga, ela deve acompanhar a troca.
+    const antiga = categorias.find((opcao) => opcao.id === categoriaId);
+    if (antiga && descricao.trim() === antiga.nome) setDescricao('');
+    setCategoriaId(nova);
+  }
 
   function mudarTipo(novo: TipoLancamento) {
     setTipo(novo);
@@ -89,7 +102,7 @@ export function LancamentoForm({ item, repeticaoInicial = 'nao', onClose }: Prop
 
     const categoria = categorias.find((opcao) => opcao.id === categoriaId);
     const texto = descricao.trim() || categoria?.nome || (transferencia ? 'Transferência' : '');
-    if (!texto) return setErro('Escreva uma descrição ou escolha uma categoria.');
+    if (!texto) return setErro('Escolha uma categoria ou escreva uma descrição.');
 
     if (repete) {
       return executar(
@@ -134,16 +147,15 @@ export function LancamentoForm({ item, repeticaoInicial = 'nao', onClose }: Prop
         </>
       }>
       <SegmentedControl options={TIPOS} value={tipo} onChange={mudarTipo} />
-      <CampoValor label={repete && repeticao === 'parcelado' ? 'Valor de cada parcela' : 'Valor'} centavos={valor} onChange={setValor} />
-      <Input label="Descrição" value={descricao} onChangeText={setDescricao} maxLength={120} placeholder="Ex.: Compras da semana" />
+      <CampoValorDestaque
+        label={repete && repeticao === 'parcelado' ? 'Valor de cada parcela' : 'Valor'}
+        centavos={valor}
+        onChange={setValor}
+        onSubmit={salvar}
+        autoFocus={!item}
+      />
       {transferencia ? null : (
-        <Select
-          label="Categoria"
-          placeholder="Sem categoria"
-          value={categoriaId}
-          onChange={setCategoriaId}
-          options={categorias.filter((opcao) => opcao.tipo === tipo).map((opcao) => ({ value: opcao.id, label: opcao.nome }))}
-        />
+        <EscolhaCategoria key={tipo} tipo={tipo} valor={categoriaId} onChange={mudarCategoria} />
       )}
       <Select label={transferencia ? 'Sai de' : 'Conta ou cartão'} value={contaId} onChange={setContaId} options={origens.map(paraOpcao)} />
       {transferencia ? (
@@ -154,41 +166,62 @@ export function LancamentoForm({ item, repeticaoInicial = 'nao', onClose }: Prop
           options={disponiveis.filter((opcao) => opcao.id !== contaId).map(paraOpcao)}
         />
       ) : null}
-      <CampoData label={repete ? 'Primeira data' : 'Data'} valor={data} onChange={setData} />
-      {item || transferencia ? null : (
-        <Select
-          label="Repetição"
-          value={repeticao}
-          options={REPETICOES}
-          onChange={(novo) => setRepeticao(novo as Repeticao)}
-          helperText={repete && !cartao ? 'Cada vez entra como pendente; marque como pago quando pagar.' : undefined}
-        />
+      {detalhes ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mais opções"
+          accessibilityHint="Mostra descrição, data e repetição"
+          onPress={() => setDetalhes(true)}
+          style={({ pressed }) => [styles.linha, pressed && styles.pressionado]}>
+          <View style={styles.flex}>
+            <ThemedText type="smallBold" style={{ color: Palette.marcaInk }}>Mais opções</ThemedText>
+            <ThemedText type="caption" themeColor="textSecondary">
+              {transferencia ? 'Descrição e data' : 'Descrição, data, parcelas e repetição'} · {data ? nomeDoDia(data) : 'sem data'}
+            </ThemedText>
+          </View>
+          <AppIcon name="chevronDown" color={Palette.marcaInk} />
+        </Pressable>
       )}
-      {repete && repeticao === 'parcelado' ? (
-        <Input
-          label="Número de parcelas"
-          value={parcelas}
-          onChangeText={(texto) => setParcelas(texto.replace(/\D/g, ''))}
-          keyboardType="number-pad"
-          maxLength={3}
-          placeholder="Ex.: 10"
-          helperText={valor > 0 && numeroParcelas >= 2 ? `Total: ${formatarReais(valor * numeroParcelas)}` : undefined}
-        />
+      {detalhes ? (
+        <>
+          <Input label="Descrição" value={descricao} onChangeText={setDescricao} maxLength={120} placeholder={transferencia ? 'Transferência' : 'Opcional; sem ela, usamos a categoria'} />
+          <CampoData label={repete ? 'Primeira data' : 'Data'} valor={data} onChange={setData} />
+          {item || transferencia ? null : (
+            <Select
+              label="Repetição"
+              value={repeticao}
+              options={REPETICOES}
+              onChange={(novo) => setRepeticao(novo as Repeticao)}
+              helperText={repete && !cartao ? 'Cada vez entra como pendente; marque como pago quando pagar.' : undefined}
+            />
+          )}
+          {repete && repeticao === 'parcelado' ? (
+            <Input
+              label="Número de parcelas"
+              value={parcelas}
+              onChangeText={(texto) => setParcelas(texto.replace(/\D/g, ''))}
+              keyboardType="number-pad"
+              maxLength={3}
+              placeholder="Ex.: 10"
+              helperText={valor > 0 && numeroParcelas >= 2 ? `Total: ${formatarReais(valor * numeroParcelas)}` : undefined}
+            />
+          ) : null}
+          {repete || (cartao && !transferencia) ? null : (
+            <View style={styles.linha}>
+              <ThemedText type="smallBold" style={styles.flex}>
+                {tipo === 'receita' ? 'Já recebi' : transferencia ? 'Já transferi' : 'Já paguei'}
+              </ThemedText>
+              <Switch
+                value={pago}
+                onValueChange={setPago}
+                accessibilityLabel="Lançamento concluído"
+                trackColor={{ true: Palette.marca, false: Palette.border }}
+                thumbColor={Palette.white}
+              />
+            </View>
+          )}
+        </>
       ) : null}
-      {repete || (cartao && !transferencia) ? null : (
-        <View style={styles.linha}>
-          <ThemedText type="smallBold" style={styles.flex}>
-            {tipo === 'receita' ? 'Já recebi' : transferencia ? 'Já transferi' : 'Já paguei'}
-          </ThemedText>
-          <Switch
-            value={pago}
-            onValueChange={setPago}
-            accessibilityLabel="Lançamento concluído"
-            trackColor={{ true: Palette.marca, false: Palette.border }}
-            thumbColor={Palette.white}
-          />
-        </View>
-      )}
       <ConfirmDialog
         visible={confirmando}
         title="Excluir lançamento?"
@@ -210,6 +243,7 @@ export function LancamentoForm({ item, repeticaoInicial = 'nao', onClose }: Prop
 }
 
 const styles = StyleSheet.create({
-  linha: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 44 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: MinTouchSize },
   flex: { flex: 1 },
+  pressionado: { opacity: 0.7 },
 });

@@ -3,16 +3,24 @@ import { AppState } from 'react-native';
 
 import { useAuth } from '@/contexts/auth-context';
 import { mensagemDeErro } from '@/lib/erros';
-import { gerarRecorrencias, horizonte, listarCategorias, listarContas } from '@/services/financas-service';
-import type { Categoria, Conta } from '@/types/financas';
+import { gerarRecorrencias, horizonte, listarCategorias, listarContas, listarHabitos } from '@/services/financas-service';
+import type { Categoria, Conta, Habito } from '@/types/financas';
 
-type Carga = { usuarioId: string; versao: number; contas: Conta[]; categorias: Categoria[]; erro: string | null };
+type Carga = {
+  usuarioId: string;
+  versao: number;
+  contas: Conta[];
+  categorias: Categoria[];
+  habitos: Habito[];
+  erro: string | null;
+};
 
 type Valor = {
   /** Muda depois de cada recarga; `useConsulta` refaz as buscas quando ela muda. */
   versao: number | null;
   contas: Conta[];
   categorias: Categoria[];
+  habitos: Habito[];
   erro: string | null;
   recarregando: boolean;
   /** Chame depois de qualquer alteração: atualiza saldos, listas e gráficos de todas as telas. */
@@ -37,8 +45,8 @@ export function FinancasProvider({ children }: { children: ReactNode }) {
       try {
         // Antes de tudo: as contas fixas precisam existir para as telas as mostrarem.
         await gerarRecorrencias(horizonte());
-        const [contas, categorias] = await Promise.all([listarContas(), listarCategorias()]);
-        if (ativo) setCarga({ usuarioId: id, versao: pedido, contas, categorias, erro: null });
+        const [contas, categorias, habitos] = await Promise.all([listarContas(), listarCategorias(), listarHabitos()]);
+        if (ativo) setCarga({ usuarioId: id, versao: pedido, contas, categorias, habitos, erro: null });
       } catch (erro) {
         if (!ativo) return;
         setCarga((anterior) => ({
@@ -46,6 +54,7 @@ export function FinancasProvider({ children }: { children: ReactNode }) {
           versao: pedido,
           contas: anterior?.usuarioId === id ? anterior.contas : [],
           categorias: anterior?.usuarioId === id ? anterior.categorias : [],
+          habitos: anterior?.usuarioId === id ? anterior.habitos : [],
           erro: mensagemDeErro(erro),
         }));
       }
@@ -57,7 +66,7 @@ export function FinancasProvider({ children }: { children: ReactNode }) {
     };
   }, [usuarioId, pedido]);
 
-  // Ao voltar para o app, busca o que mudou em outro aparelho.
+  // Ao voltar para a aba, busca o que mudou em outro lugar.
   useEffect(() => {
     const assinatura = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') recarregar();
@@ -73,6 +82,7 @@ export function FinancasProvider({ children }: { children: ReactNode }) {
       versao: atual?.versao ?? null,
       contas: atual?.contas ?? [],
       categorias: atual?.categorias ?? [],
+      habitos: atual?.habitos ?? [],
       erro: atual?.erro ?? null,
       recarregando: Boolean(atual) && atual?.versao !== pedido,
       recarregar,

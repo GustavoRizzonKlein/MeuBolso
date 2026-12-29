@@ -6,7 +6,7 @@ import type { IconKey } from '@/components/app-icon';
 import { ContaForm } from '@/components/financas/conta-form';
 import { ThemedText } from '@/components/themed-text';
 import {
-  BarraProgresso, Button, Card, ErrorState, FloatingActionButton, IconContainer, LoadingState, PageHeader, Screen,
+  BarraProgresso, Button, Card, Colunas, ErrorState, FloatingActionButton, IconContainer, LoadingState, PageHeader, Screen,
   SectionHeader,
 } from '@/components/ui';
 import { Palette, Spacing } from '@/constants/theme';
@@ -33,22 +33,26 @@ export default function ContasScreen() {
 
   return (
     <Screen
-      header={<PageHeader title="Contas" />}
+      ampla
+      header={<PageHeader title="Contas" botao={{ title: 'Nova conta ou cartão', onPress: () => setAberta('nova') }} />}
       overlay={<FloatingActionButton accessibilityLabel="Nova conta ou cartão" onPress={() => setAberta('nova')} />}
       onRefresh={recarregar}>
       {erro ? <ErrorState message={erro} onRetry={recarregar} /> : versao === null ? <LoadingState /> : (
         <>
-          <View style={styles.secao}>
-            {bancos.map((conta) => <ContaLinha key={conta.id} conta={conta} onPress={() => abrir(conta)} />)}
-          </View>
-          <View style={styles.secao}>
-            <SectionHeader title="Cartões" />
-            {cartoes.length ? cartoes.map((conta) => <ContaLinha key={conta.id} conta={conta} onPress={() => abrir(conta)} />) : (
-              <ThemedText type="small" themeColor="textSecondary">
-                Cadastre um cartão para acompanhar limite e faturas.
-              </ThemedText>
+          <Colunas>
+            <View style={styles.secao}>
+              <SectionHeader title="Contas e dinheiro" />
+              {bancos.map((conta) => <ContaLinha key={conta.id} conta={conta} onPress={() => abrir(conta)} />)}
+            </View>
+            <View style={styles.secao}>
+              <SectionHeader title="Cartões" />
+              {cartoes.length ? cartoes.map((conta) => <ContaLinha key={conta.id} conta={conta} onPress={() => abrir(conta)} />) : (
+                <ThemedText type="small" themeColor="textSecondary">
+                  Cadastre um cartão para acompanhar limite e faturas.
+                </ThemedText>
             )}
-          </View>
+            </View>
+          </Colunas>
           {arquivadas.length ? (
             <View style={styles.secao}>
               <Button

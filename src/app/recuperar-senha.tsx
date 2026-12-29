@@ -19,7 +19,7 @@ export default function RecuperarSenhaScreen() {
       await pedirNovaSenha(email);
       setAviso({
         tone: 'success',
-        message: 'Se houver uma conta com este e-mail, o link chegará em instantes. Abra-o neste mesmo aparelho.',
+        message: 'Se houver uma conta com este e-mail, o link chegará em instantes. Abra-o neste mesmo navegador.',
       });
     } catch (falha) {
       setAviso({ tone: 'error', message: mensagemDeErro(falha) });

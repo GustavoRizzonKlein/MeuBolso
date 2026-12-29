@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -26,31 +26,28 @@ export function AuthLayout({ title, subtitle, showLogo = false, icon = 'lock', i
       <View style={[styles.blob, styles.blobBlue]} />
       <View style={[styles.blob, styles.blobYellow]} />
       <View style={[styles.blob, styles.blobGreen]} />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+      <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <Animated.View entering={FadeInDown.duration(420)} style={styles.inner}>
-            <View style={styles.header}>
-              {showLogo ? <BrandLogo /> : <IconContainer icon={icon} tone={iconTone} size="xlarge" shape="circle" />}
-              <View style={styles.titles}>
-                <ThemedText type="display" style={styles.center} accessibilityRole="header">{title}</ThemedText>
-                <ThemedText themeColor="textSecondary" style={styles.center}>{subtitle}</ThemedText>
-              </View>
+        <Animated.View entering={FadeInDown.duration(420)} style={styles.inner}>
+          <View style={styles.header}>
+            {showLogo ? <BrandLogo /> : <IconContainer icon={icon} tone={iconTone} size="xlarge" shape="circle" />}
+            <View style={styles.titles}>
+              <ThemedText type="display" style={styles.center} accessibilityRole="header">{title}</ThemedText>
+              <ThemedText themeColor="textSecondary" style={styles.center}>{subtitle}</ThemedText>
             </View>
-            <View style={styles.form}>{children}</View>
-            {footer ? <View style={styles.footer}>{footer}</View> : null}
-          </Animated.View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          </View>
+          <View style={styles.form}>{children}</View>
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
+        </Animated.View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: Palette.background, overflow: 'hidden' },
-  flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: ScreenPadding, paddingVertical: Spacing.five },
   inner: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: Spacing.five },
   header: { alignItems: 'center', gap: Spacing.four },

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { AppIcon, type IconKey } from '@/components/app-icon';
 import { Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { useTelaLarga } from '@/hooks/use-tela-larga';
 
 type FloatingActionButtonProps = {
   icon?: IconKey;
@@ -9,8 +10,11 @@ type FloatingActionButtonProps = {
   onPress: () => void;
 };
 
-/** Ação principal flutuante da tela (ex.: nova atividade). */
+/** Ação principal da página na tela pequena. Na larga, ela fica no menu ou no cabeçalho. */
 export function FloatingActionButton({ icon = 'plus', accessibilityLabel, onPress }: FloatingActionButtonProps) {
+  const larga = useTelaLarga();
+  if (larga) return null;
+
   return (
     <Pressable
       accessibilityRole="button"

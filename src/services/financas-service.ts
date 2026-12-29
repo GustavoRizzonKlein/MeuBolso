@@ -2,7 +2,7 @@ import { fimDoMes, mesAtual, somarMeses } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { getSupabase } from '@/lib/supabase';
 import type {
-  Categoria, Conta, Fatura, Lancamento, Meta, Orcamento, Recorrencia, ResumoMensal,
+  Categoria, Conta, Fatura, Habito, Lancamento, Meta, Orcamento, Recorrencia, ResumoMensal,
 } from '@/types/financas';
 
 type Resposta<T> = PromiseLike<{ data: T | null; error: unknown }>;
@@ -35,6 +35,13 @@ export const listarContas = () => ler<Conta[]>(tabela('contas_com_saldo').select
 
 export const listarCategorias = () =>
   ler<Categoria[]>(tabela('categorias').select('id,nome,tipo,icone').order('nome'));
+
+export const listarHabitos = () =>
+  ler<Habito[]>(
+    tabela('lancamentos').select('tipo,conta_id,categoria_id')
+      .neq('tipo', 'transferencia').is('recorrencia_id', null)
+      .order('created_at', { ascending: false }).limit(60),
+  );
 
 export async function listarLancamentos(mes: string): Promise<Lancamento[]> {
   if (mes > horizonte()) await gerarRecorrencias(mes);

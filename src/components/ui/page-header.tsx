@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppIcon, type IconKey } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
+import { Button } from '@/components/ui/button';
 import { MinTouchSize, Palette, Radius, Spacing } from '@/constants/theme';
+import { useTelaLarga } from '@/hooks/use-tela-larga';
 
 type HeaderAction = {
   icon: IconKey;
@@ -20,11 +22,15 @@ type PageHeaderProps = {
   backFallback?: Href;
   onBack?: () => void;
   action?: HeaderAction;
+  /** Ação principal com texto, só na tela larga (na pequena ela é o botão flutuante). */
+  botao?: { title: string; onPress: () => void };
   children?: ReactNode;
 };
 
 /** Cabeçalho padrão das telas: voltar, título, subtítulo e ação opcional. */
-export function PageHeader({ title, subtitle, showBack = false, backFallback = '/inicio', onBack, action, children }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, showBack = false, backFallback = '/inicio', onBack, action, botao, children }: PageHeaderProps) {
+  const larga = useTelaLarga();
+
   function handleBack() {
     if (onBack) return onBack();
     if (router.canGoBack()) router.back();
@@ -39,6 +45,7 @@ export function PageHeader({ title, subtitle, showBack = false, backFallback = '
           <ThemedText type="title" accessibilityRole="header" numberOfLines={2}>{title}</ThemedText>
           {subtitle ? <ThemedText type="small" themeColor="textSecondary">{subtitle}</ThemedText> : null}
         </View>
+        {botao && larga ? <Button title={botao.title} icon="plus" size="small" fullWidth={false} onPress={botao.onPress} /> : null}
         {action ? <IconButton {...action} /> : null}
       </View>
       {children}
@@ -94,7 +101,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.8, transform: [{ scale: 0.96 }] },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two, minHeight: MinTouchSize },
   sectionTitle: { flex: 1 },
   sectionAction: { minHeight: MinTouchSize, justifyContent: 'center' },
 });
