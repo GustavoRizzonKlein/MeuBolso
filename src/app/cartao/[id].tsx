@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { CartaoFace } from '@/components/financas/cartao-face';
 import { ContaForm } from '@/components/financas/conta-form';
 import { LancamentoForm } from '@/components/financas/lancamento-form';
 import { LancamentoItem } from '@/components/financas/lancamento-item';
@@ -10,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import {
   Button, Card, EmptyState, ErrorState, LoadingState, PageHeader, Screen, SeletorMes,
 } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { Palette, Spacing } from '@/constants/theme';
 import { useFinancas } from '@/contexts/financas-context';
 import { useConsulta } from '@/hooks/use-consulta';
 import { faturaAberta, vencimentoDaFatura } from '@/lib/cartao';
@@ -66,18 +67,17 @@ function FaturaDoCartao({ cartao }: { cartao: Conta }) {
       <SeletorMes mes={mes} onChange={setMes} />
       {erro ? <ErrorState message={erro} onRetry={recarregar} /> : !dados ? <LoadingState /> : (
         <>
-          <Card style={styles.resumo}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {situacao} · vence em {formatarData(vencimento)}
-            </ThemedText>
-            <ThemedText type="display">{formatarReais(total)}</ThemedText>
-            {pago > 0 ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                Pago {formatarReais(pago)}{restante > 0 ? ` · faltam ${formatarReais(restante)}` : ''}
-              </ThemedText>
-            ) : null}
-            {restante > 0 ? <Button title="Pagar fatura" onPress={() => setPainel('pagar')} style={styles.botao} /> : null}
-          </Card>
+          <CartaoFace cartao={cartao} rotulo={situacao} valor={total}>
+            <View>
+              <ThemedText type="small" style={styles.claro}>Vence em {formatarData(vencimento)}</ThemedText>
+              {pago > 0 ? (
+                <ThemedText type="small" style={styles.claro}>
+                  Pago {formatarReais(pago)}{restante > 0 ? `, faltam ${formatarReais(restante)}` : ''}
+                </ThemedText>
+              ) : null}
+            </View>
+          </CartaoFace>
+          {restante > 0 ? <Button title="Pagar fatura" onPress={() => setPainel('pagar')} /> : null}
           {dados.length ? (
             <Card style={styles.lista}>
               {dados.map((linha) => (
@@ -106,7 +106,6 @@ function FaturaDoCartao({ cartao }: { cartao: Conta }) {
 }
 
 const styles = StyleSheet.create({
-  resumo: { gap: Spacing.one },
-  botao: { marginTop: Spacing.two },
+  claro: { color: Palette.white },
   lista: { paddingVertical: Spacing.one },
 });

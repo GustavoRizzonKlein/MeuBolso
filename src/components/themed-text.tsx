@@ -28,8 +28,8 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 }
 
 const styles = StyleSheet.create({
-  display: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.3 },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.2 },
+  display: { fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.6 },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.4 },
   heading: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
   subtitle: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
   default: { fontSize: 16, lineHeight: 24, fontWeight: '400' },

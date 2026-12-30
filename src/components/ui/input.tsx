@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     backgroundColor: Palette.surface,
   },
-  focused: { boxShadow: '0px 0px 0px 3px rgba(18, 128, 92, 0.16)' },
+  focused: { boxShadow: '0px 0px 0px 3px rgba(124, 107, 255, 0.28)' },
   multilineField: { alignItems: 'flex-start', paddingVertical: Spacing.two },
   input: {
     flex: 1,
@@ -163,6 +163,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Palette.textPrimary,
     paddingVertical: Spacing.two,
+    // Quem mostra o foco é a borda do campo inteiro.
+    outlineWidth: 0,
   },
   multilineInput: { minHeight: 88, textAlignVertical: 'top' },
   disabledText: { color: Palette.textMuted },

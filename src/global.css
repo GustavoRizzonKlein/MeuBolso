@@ -1,9 +1,27 @@
 :root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+}
+
+/* Antes do app carregar, a página já nasce escura. */
+html,
+body {
+  background-color: #110e1f;
+}
+
+::selection {
+  background-color: #574a94;
+  color: #ffffff;
+}
+
+/* `:where` não tem peso: um componente ainda pode definir o próprio contorno. */
+:where(:focus-visible) {
+  outline: 2px solid #cdbdff;
+  outline-offset: 2px;
+}
+
+/* O navegador pinta de claro os campos que ele preenche sozinho. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: #f4f1ff;
+  -webkit-box-shadow: 0 0 0 1000px #1d1932 inset;
+  caret-color: #f4f1ff;
 }

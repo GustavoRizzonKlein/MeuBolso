@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   area: { height: ALTURA, flexDirection: 'row' },
   grade: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: Palette.borderSoft },
   faixa: { flex: 1, height: ALTURA, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 2, borderTopLeftRadius: Radius.small, borderTopRightRadius: Radius.small },
-  faixaAtiva: { backgroundColor: 'rgba(28, 43, 38, 0.05)' },
+  faixaAtiva: { backgroundColor: Palette.realce },
   coluna: { width: '28%', maxWidth: 20, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   meses: { flexDirection: 'row', paddingTop: Spacing.one },
   mes: { flex: 1, textAlign: 'center' },

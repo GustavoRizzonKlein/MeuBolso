@@ -8,13 +8,13 @@ type CardProps = {
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
-  /** Fundo pastel opcional para cards de destaque. */
+  /** Fundo opcional para cards de destaque. */
   background?: string;
   padded?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Card branco, borda discreta e sombra muito suave. */
+/** Superfície elevada sobre o fundo, com borda discreta. */
 export function Card({ children, onPress, accessibilityLabel, accessibilityHint, background, padded = true, style }: CardProps) {
   const baseStyle = [styles.card, padded && styles.padded, background ? { backgroundColor: background } : null];
 

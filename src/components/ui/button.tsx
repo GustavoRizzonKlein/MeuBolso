@@ -2,16 +2,16 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type Vi
 
 import { AppIcon, type IconKey } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
-import { MinTouchSize, Palette, Radius, Spacing } from '@/constants/theme';
+import { Degrades, MinTouchSize, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'success' | 'ghost';
 
 const variants: Record<ButtonVariant, { background: string; border: string; foreground: string }> = {
-  primary: { background: Palette.marca, border: Palette.marca, foreground: Palette.white },
-  secondary: { background: Palette.surface, border: Palette.marcaSoft, foreground: Palette.marcaInk },
-  outline: { background: Palette.surface, border: Palette.border, foreground: Palette.textPrimary },
-  danger: { background: Palette.pinkLight, border: Palette.pinkLight, foreground: Palette.errorInk },
-  success: { background: Palette.greenPrimary, border: Palette.greenPrimary, foreground: Palette.white },
+  primary: { background: Palette.marcaLight, border: 'transparent', foreground: Palette.white },
+  secondary: { background: Palette.marcaLight, border: Palette.marcaSoft, foreground: Palette.marcaInk },
+  outline: { background: Palette.surfaceSecondary, border: Palette.border, foreground: Palette.textPrimary },
+  danger: { background: Palette.errorLight, border: Palette.errorSoft, foreground: Palette.errorInk },
+  success: { background: Palette.greenLight, border: Palette.greenSoft, foreground: Palette.greenInk },
   ghost: { background: 'transparent', border: 'transparent', foreground: Palette.marcaInk },
 };
 
@@ -60,6 +60,7 @@ export function Button({
         size === 'small' ? styles.small : styles.regular,
         fullWidth ? styles.fullWidth : styles.inline,
         { backgroundColor: colors.background, borderColor: colors.border },
+        variant === 'primary' && styles.primary,
         pressed && styles.pressed,
         isDisabled && styles.disabled,
         style,
@@ -83,13 +84,15 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: Radius.medium,
+    borderRadius: Radius.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   regular: { minHeight: 52, paddingHorizontal: Spacing.four },
-  small: { minHeight: MinTouchSize - 4, paddingHorizontal: Spacing.three, borderRadius: Radius.small },
+  small: { minHeight: MinTouchSize - 4, paddingHorizontal: Spacing.three },
+  // Sem borda: o degradê se repetiria por baixo dela.
+  primary: { ...Degrades.marca, ...Shadows.brilho, borderWidth: 0 },
   fullWidth: { alignSelf: 'stretch' },
   inline: {},
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two },

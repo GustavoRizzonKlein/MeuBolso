@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { MaxContentWidth, MaxContentWidthAmpla, Palette, ScreenPadding, Spacing } from '@/constants/theme';
+import { Degrades, MaxContentWidth, MaxContentWidthAmpla, Palette, ScreenPadding, Spacing } from '@/constants/theme';
 import { useTelaLarga } from '@/hooks/use-tela-larga';
 
 type ScreenProps = {
@@ -61,7 +61,7 @@ export function Screen({
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: Palette.background },
+  safeArea: { flex: 1, backgroundColor: Palette.background, ...Degrades.fundo },
   flex: { flex: 1 },
   headerWrap: {
     width: '100%',

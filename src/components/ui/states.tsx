@@ -131,9 +131,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Palette.borderSoft,
   },
-  skeletonCircle: { width: 44, height: 44, borderRadius: Radius.pill, backgroundColor: '#E9EEEB' },
+  skeletonCircle: { width: 44, height: 44, borderRadius: Radius.pill, backgroundColor: Palette.trilha },
   skeletonLines: { flex: 1, gap: Spacing.two },
-  skeletonLine: { height: 12, borderRadius: Radius.pill, backgroundColor: '#E9EEEB' },
+  skeletonLine: { height: 12, borderRadius: Radius.pill, backgroundColor: Palette.trilha },
   fullScreen: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three, backgroundColor: Palette.background },
   empty: {
     alignItems: 'center',

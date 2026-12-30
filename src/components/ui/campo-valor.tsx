@@ -49,7 +49,7 @@ export function CampoValorDestaque({ label, centavos, onChange, autoFocus, onSub
 }
 
 const styles = StyleSheet.create({
-  destaque: { alignItems: 'center', paddingVertical: Spacing.two },
+  destaque: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two },
   numero: {
     width: '100%',
     textAlign: 'center',
@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     // Contorno de foco no navegador.
     outlineColor: Palette.marca,
+    outlineOffset: 0,
   },
   vazio: { color: Palette.textMuted },
 });

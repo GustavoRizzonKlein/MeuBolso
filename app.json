@@ -4,12 +4,12 @@
     "slug": "meubolso",
     "version": "1.0.0",
     "platforms": ["web"],
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "web": {
       "output": "single",
       "lang": "pt-BR",
       "description": "Controle suas contas, cartões, gastos e metas em um só lugar.",
-      "themeColor": "#0E6246",
+      "themeColor": "#110E1F",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": ["expo-router"],

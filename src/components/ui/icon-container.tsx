@@ -17,7 +17,7 @@ const dimensions = {
   xlarge: { box: 96, icon: 42 },
 } as const;
 
-/** Ícone linear sobre um pequeno fundo pastel. */
+/** Ícone linear sobre um pequeno fundo do mesmo tom. */
 export function IconContainer({ icon, tone = 'marca', size = 'medium', shape = 'rounded' }: IconContainerProps) {
   const { box, icon: iconSize } = dimensions[size];
   const colors = Tones[tone];

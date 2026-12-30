@@ -1,4 +1,4 @@
-import { DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,9 +12,9 @@ import { useTelaLarga } from '@/hooks/use-tela-larga';
 import { supabaseConfigurado } from '@/lib/supabase';
 
 const temaNavegacao = {
-  ...DefaultTheme,
+  ...DarkTheme,
   colors: {
-    ...DefaultTheme.colors,
+    ...DarkTheme.colors,
     background: Palette.background,
     card: Palette.surface,
     border: Palette.border,

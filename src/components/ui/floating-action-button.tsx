@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { AppIcon, type IconKey } from '@/components/app-icon';
-import { Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { Degrades, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 import { useTelaLarga } from '@/hooks/use-tela-larga';
 
 type FloatingActionButtonProps = {
@@ -34,10 +34,10 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: Radius.pill,
-    backgroundColor: Palette.marca,
+    ...Degrades.marca,
     alignItems: 'center',
     justifyContent: 'center',
-    ...Shadows.floating,
+    ...Shadows.brilho,
   },
   pressed: { opacity: 0.9, transform: [{ scale: 0.95 }] },
 });

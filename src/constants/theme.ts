@@ -1,73 +1,98 @@
 /**
- * Identidade visual do MeuBolso.
+ * Identidade visual do MeuBolso: noite roxa, com luz violeta e rosa.
  *
  * Toda cor, raio, espaçamento, sombra e tipografia do app sai daqui.
- * Verde é a marca e as receitas; laranja, as despesas. O restante é neutro.
- * Os tons `ink` são para texto e ícone sobre fundos claros.
+ * Violeta é a marca e as receitas; rosa, as despesas. O restante é neutro arroxeado.
+ * Os tons `ink` são claros: servem para texto e ícone sobre os fundos escuros.
  */
+
+import type { ViewStyle } from 'react-native';
 
 import '@/global.css';
 
 export const Palette = {
-  background: '#F6F8F7',
-  surface: '#FFFFFF',
-  surfaceSecondary: '#F8FAF9',
+  background: '#110E1F',
+  /** Menu e barra de abas: entre o fundo e os cards. */
+  barra: '#171329',
+  surface: '#1D1932',
+  surfaceSecondary: '#272242',
 
-  marcaLight: '#E1F2EB',
-  marcaSoft: '#B5DECD',
-  marca: '#12805C',
-  marcaInk: '#0E6246',
+  marcaLight: '#2F2657',
+  marcaSoft: '#574A94',
+  marca: '#7C6BFF',
+  marcaInk: '#CDBDFF',
 
-  greenLight: '#DDF3E8',
-  greenSoft: '#C7E9D8',
-  greenPrimary: '#73C6A3',
-  greenInk: '#2E7457',
+  greenLight: '#17403A',
+  greenSoft: '#24655A',
+  greenPrimary: '#2FA98C',
+  greenInk: '#7BE0C3',
 
-  yellowLight: '#FFF4CC',
-  yellowSoft: '#FBE7A6',
-  yellowPrimary: '#EBC45E',
-  yellowInk: '#806214',
+  yellowLight: '#40351C',
+  yellowSoft: '#6A5526',
+  yellowPrimary: '#D9A93A',
+  yellowInk: '#F5D27A',
 
-  peachLight: '#FFE5D6',
-  peachSoft: '#F8D0BD',
-  peachPrimary: '#E99F82',
-  peachInk: '#9A5236',
+  peachLight: '#46263F',
+  peachSoft: '#743A60',
+  peachPrimary: '#E8579A',
+  peachInk: '#FFA9CF',
 
-  purpleLight: '#EEE3FA',
-  purpleSoft: '#DCC9F0',
-  purplePrimary: '#A98AD4',
-  purpleInk: '#674C96',
+  purpleLight: '#3A2560',
+  purpleSoft: '#61409A',
+  purplePrimary: '#A463E8',
+  purpleInk: '#D9B8FF',
 
-  pinkLight: '#FBE1E5',
-  pinkSoft: '#F2C9D0',
-  pinkPrimary: '#D99AAA',
-  pinkInk: '#9A4A5F',
+  pinkLight: '#4A2032',
+  pinkSoft: '#7C3450',
+  pinkPrimary: '#E5647F',
+  pinkInk: '#FF9DA6',
 
-  textPrimary: '#1C2B26',
-  textSecondary: '#52635C',
-  textMuted: '#6F7F78',
+  textPrimary: '#F4F1FF',
+  textSecondary: '#BDB5DB',
+  textMuted: '#978EBA',
 
-  border: '#DCE4E0',
-  borderSoft: '#EAEFED',
+  border: '#443C6C',
+  borderSoft: '#2C2649',
 
-  success: '#12805C',
-  warning: '#EBC45E',
-  error: '#E89A9A',
-  errorLight: '#FCE8E8',
-  errorInk: '#A84343',
-  info: '#12805C',
+  error: '#F0625A',
+  errorLight: '#521F22',
+  errorSoft: '#8A3532',
+  errorInk: '#FF9A8C',
 
-  /** Marcas dos gráficos (par validado para daltonismo e contraste). */
-  receita: '#12805C',
-  despesa: '#DE7638',
-  trilha: '#E9EEEB',
+  /** Marcas dos gráficos (par validado para daltonismo e contraste sobre `surface`). */
+  receita: '#7C6BFF',
+  despesa: '#E8579A',
+  trilha: '#342D55',
 
   white: '#FFFFFF',
-  overlay: 'rgba(20, 34, 28, 0.4)',
+  /** Vidro: blocos translúcidos por cima de um degradê. */
+  vidro: 'rgba(17, 14, 31, 0.28)',
+  vidroBorda: 'rgba(255, 255, 255, 0.16)',
+  realce: 'rgba(205, 189, 255, 0.1)',
+  overlay: 'rgba(6, 4, 16, 0.7)',
+} as const;
+
+/** O React Native ainda não tipa `backgroundImage`, mas no navegador ele é CSS comum. */
+const degrade = (css: string) => ({ backgroundImage: css }) as ViewStyle;
+
+/** Texto branco passa de 4,5:1 em qualquer ponto de `marca`, `destaque` e `cartoes`. */
+export const Degrades = {
+  marca: degrade('linear-gradient(120deg, #5538D6, #8A35CF)'),
+  destaque: degrade(
+    'radial-gradient(90% 140% at 100% 0%, rgba(190, 62, 160, 0.85), rgba(190, 62, 160, 0) 60%), linear-gradient(120deg, #4B34C9, #7A35D2)',
+  ),
+  cartoes: [
+    degrade('radial-gradient(80% 120% at 20% 0%, #9A35B8, rgba(154, 53, 184, 0) 70%), linear-gradient(130deg, #6A2FB8, #4334B8)'),
+    degrade('linear-gradient(130deg, #5A38DA, #B03A9E)'),
+    degrade('radial-gradient(90% 130% at 90% 0%, #5B4BE0, rgba(91, 75, 224, 0) 70%), linear-gradient(130deg, #2B2A78, #5A2FA8)'),
+  ],
+  fundo: degrade(
+    'radial-gradient(900px 520px at 85% -120px, rgba(122, 53, 210, 0.34), rgba(122, 53, 210, 0)), radial-gradient(700px 480px at -10% 105%, rgba(75, 52, 201, 0.22), rgba(75, 52, 201, 0))',
+  ),
 } as const;
 
 /** Tokens semânticos consumidos pelos componentes (via `useTheme`). */
-const lightTheme = {
+const temaEscuro = {
   text: Palette.textPrimary,
   textSecondary: Palette.textSecondary,
   textMuted: Palette.textMuted,
@@ -86,15 +111,12 @@ const lightTheme = {
   overlay: Palette.overlay,
 } as const;
 
-export const Colors = {
-  light: lightTheme,
-  dark: lightTheme,
-} as const;
+export const Colors = { dark: temaEscuro } as const;
 
-export type ThemeColor = keyof typeof lightTheme;
+export type ThemeColor = keyof typeof temaEscuro;
 
 /**
- * Tons pastel reutilizáveis para ícones, badges e indicadores.
+ * Tons reutilizáveis para ícones, badges e indicadores.
  * `light` = fundo, `soft` = borda/seleção, `primary` = destaque, `ink` = texto.
  */
 export type Tone = 'marca' | 'green' | 'yellow' | 'peach' | 'purple' | 'pink' | 'neutral' | 'danger';
@@ -106,8 +128,8 @@ export const Tones: Record<Tone, { light: string; soft: string; primary: string;
   peach: { light: Palette.peachLight, soft: Palette.peachSoft, primary: Palette.peachPrimary, ink: Palette.peachInk },
   purple: { light: Palette.purpleLight, soft: Palette.purpleSoft, primary: Palette.purplePrimary, ink: Palette.purpleInk },
   pink: { light: Palette.pinkLight, soft: Palette.pinkSoft, primary: Palette.pinkPrimary, ink: Palette.pinkInk },
-  neutral: { light: '#F1F5F9', soft: Palette.border, primary: Palette.textMuted, ink: Palette.textSecondary },
-  danger: { light: Palette.errorLight, soft: '#F5C6C6', primary: Palette.error, ink: Palette.errorInk },
+  neutral: { light: Palette.surfaceSecondary, soft: Palette.border, primary: Palette.textMuted, ink: Palette.textSecondary },
+  danger: { light: Palette.errorLight, soft: Palette.errorSoft, primary: Palette.error, ink: Palette.errorInk },
 };
 
 export const Radius = {
@@ -119,14 +141,10 @@ export const Radius = {
 } as const;
 
 export const Shadows = {
-  card: {
-    boxShadow: '0px 4px 14px rgba(28, 43, 38, 0.05)',
-    elevation: 1,
-  },
-  floating: {
-    boxShadow: '0px 8px 24px rgba(28, 43, 38, 0.12)',
-    elevation: 4,
-  },
+  card: { boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.04), 0px 10px 28px rgba(5, 3, 15, 0.28)' },
+  /** Brilho violeta de quem está em cima de tudo: botão principal e botão flutuante. */
+  brilho: { boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.2), 0px 8px 22px rgba(108, 60, 220, 0.38)' },
+  destaque: { boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.22), 0px 18px 44px rgba(90, 45, 200, 0.34)' },
 } as const;
 
 export const Spacing = {

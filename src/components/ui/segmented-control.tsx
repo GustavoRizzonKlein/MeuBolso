@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { MinTouchSize, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { Degrades, MinTouchSize, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 
 type SegmentedControlProps<T extends string> = {
   options: { value: T; label: string }[];
@@ -25,7 +25,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
             <ThemedText
               type="smallBold"
               numberOfLines={1}
-              style={{ color: selected ? Palette.marcaInk : Palette.textSecondary }}>
+              style={{ color: selected ? Palette.white : Palette.textSecondary }}>
               {option.label}
             </ThemedText>
           </Pressable>
@@ -40,16 +40,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: Spacing.one,
     gap: Spacing.one,
-    borderRadius: Radius.medium,
-    backgroundColor: '#E9EEEB',
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    borderColor: Palette.borderSoft,
+    backgroundColor: Palette.barra,
   },
   segment: {
     flex: 1,
     minHeight: MinTouchSize - 4,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Radius.small,
+    borderRadius: Radius.pill,
     paddingHorizontal: Spacing.two,
   },
-  selected: { backgroundColor: Palette.surface, ...Shadows.card },
+  selected: { ...Degrades.marca, ...Shadows.brilho },
 });

@@ -11,7 +11,7 @@ import {
   Button, Card, Colunas, EmptyState, ErrorState, FloatingActionButton, IconContainer, LoadingState, Notice, PageHeader, Screen,
   SectionHeader,
 } from '@/components/ui';
-import { Palette, Radius, Spacing } from '@/constants/theme';
+import { Degrades, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
 import { useFinancas } from '@/contexts/financas-context';
 import { useAcao } from '@/hooks/use-acao';
@@ -76,10 +76,12 @@ export default function InicioScreen() {
       onRefresh={recarregar}>
       {erro ? <ErrorState message={erro} onRetry={recarregar} /> : !dados ? <LoadingState rows={4} /> : (
         <>
-          <View style={styles.saldo}>
-            <ThemedText type="small" style={styles.claro}>Saldo nas contas</ThemedText>
-            <ThemedText style={styles.valorSaldo} numberOfLines={1} adjustsFontSizeToFit>{formatarReais(saldo)}</ThemedText>
-            <View style={styles.totais}>
+          <View style={[styles.saldo, larga && styles.saldoLargo]}>
+            <View style={larga && styles.flex}>
+              <ThemedText type="small" style={styles.claro}>Saldo nas contas</ThemedText>
+              <ThemedText style={styles.valorSaldo} numberOfLines={1} adjustsFontSizeToFit>{formatarReais(saldo)}</ThemedText>
+            </View>
+            <View style={[styles.totais, larga && styles.flex]}>
               <Total icone="up" rotulo="Receitas do mês" valor={total('receita')} />
               <Total icone="down" rotulo="Despesas do mês" valor={total('despesa')} />
             </View>
@@ -191,11 +193,21 @@ function Pendencia({ icone, titulo, data, valor, acao, ocupado, onPress }: Pende
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  saldo: { backgroundColor: Palette.marcaInk, borderRadius: Radius.xlarge, padding: Spacing.four, gap: Spacing.one },
+  saldo: { ...Degrades.destaque, ...Shadows.destaque, borderRadius: Radius.xlarge, padding: Spacing.four, gap: Spacing.four },
+  saldoLargo: { flexDirection: 'row', alignItems: 'center', padding: Spacing.five },
   claro: { color: Palette.white },
-  valorSaldo: { color: Palette.white, fontSize: 36, lineHeight: 44, fontWeight: '700', letterSpacing: -0.5 },
-  totais: { flexDirection: 'row', gap: Spacing.three, marginTop: Spacing.three },
-  total: { flex: 1, gap: Spacing.half },
+  valorSaldo: { color: Palette.white, fontSize: 42, lineHeight: 52, fontWeight: '700', letterSpacing: -1.2, fontVariant: ['tabular-nums'] },
+  totais: { flexDirection: 'row', gap: Spacing.two },
+  total: {
+    flex: 1,
+    minWidth: 0,
+    gap: Spacing.one,
+    padding: Spacing.three,
+    borderRadius: Radius.large,
+    borderWidth: 1,
+    borderColor: Palette.vidroBorda,
+    backgroundColor: Palette.vidro,
+  },
   rotulo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   secao: { gap: Spacing.two },
   lista: { paddingVertical: Spacing.one },
